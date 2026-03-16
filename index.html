@@ -1,92 +1,338 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="it" data-theme="dark">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SQL Playground — testscript.info</title>
-  <meta name="description" content="Playground SQL interattivo nel browser con SQLite via WebAssembly. Crea tabelle, inserisci dati ed esegui query.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="SQL Playground — testscript.info">
-  <meta property="og:description" content="Playground SQL interattivo nel browser con SQLite via WebAssembly.">
-  <meta property="og:url" content="https://testscript.info/demo/sql/">
-  <meta property="og:image" content="https://testscript.info/img/cover-image_1080.jpg">
-  <link rel="canonical" href="https://testscript.info/demo/sql/">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="SQL Playground — testscript.info">
-  <meta name="twitter:description" content="Playground SQL interattivo nel browser con SQLite via WebAssembly.">
-  <meta name="twitter:image" content="https://testscript.info/img/cover-image_1080.jpg">
-  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-  <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"SQL Playground","description":"Playground SQL interattivo nel browser via sql.js (SQLite WASM).","url":"https://testscript.info/demo/sql/","programmingLanguage":"SQL","author":{"@type":"Person","name":"Antonio Trapasso"}}
-  </script>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../shared/social.css">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <style>
-    *{box-sizing:border-box;margin:0;padding:0}
-    :root{--bg:#0f172a;--surface:#1e293b;--border:rgba(255,255,255,.08);--text:#e2e8f0;--muted:#94a3b8;--accent:#4479A1;--accent2:#06b6d4}
-    [data-theme="light"]{--bg:#f8fafc;--surface:#fff;--border:#e2e8f0;--text:#1e293b;--muted:#64748b}
-    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
-    .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-    .topbar a{color:var(--muted);text-decoration:none;font-size:.85rem;display:flex;align-items:center;gap:.4rem;transition:color .2s}
-    .topbar a:hover{color:var(--accent)}
-    .brand{font-weight:700;font-size:1.1rem;color:var(--text)}
-    .brand span{color:var(--accent)}
-    .controls{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
-    .btn{padding:.5rem 1rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-size:.85rem;font-weight:600;transition:all .2s;display:flex;align-items:center;gap:.4rem}
-    .btn:hover{border-color:var(--accent);color:var(--accent)}
-    .btn-run{background:var(--accent);color:#fff;border-color:var(--accent)}
-    .btn-run:hover{opacity:.9;color:#fff}
-    .main{flex:1;display:flex;flex-direction:column}
-    .editor-area{padding:0;display:flex;flex-direction:column;min-height:200px}
-    .editor-area textarea{flex:1;background:var(--bg);color:var(--accent2);border:none;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.9rem;resize:none;outline:none;min-height:180px}
-    .panel-header{padding:.6rem 1rem;background:var(--surface);border-bottom:1px solid var(--border);font-size:.8rem;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:.5rem}
-    .panel-header .dot{width:8px;height:8px;border-radius:50%}
-    .result-area{flex:1;overflow:auto;padding:1rem}
-    table{width:100%;border-collapse:collapse;font-size:.85rem}
-    thead{background:var(--surface)}
-    th{padding:.6rem .8rem;text-align:left;font-weight:600;color:var(--accent);border-bottom:2px solid var(--border);white-space:nowrap}
-    td{padding:.5rem .8rem;border-bottom:1px solid var(--border);color:var(--text)}
-    tr:hover td{background:rgba(255,255,255,.03)}
-    .msg{padding:1rem;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:.85rem;white-space:pre-wrap}
-    .msg.error{color:#ef4444}
-    .msg.success{color:#22c55e}
-    .examples{padding:.5rem 1rem;display:flex;gap:.5rem;flex-wrap:wrap;border-bottom:1px solid var(--border)}
-    .example-btn{padding:.3rem .6rem;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:.75rem;transition:all .2s}
-    .example-btn:hover{border-color:var(--accent);color:var(--accent)}
-    .stats{padding:.4rem 1rem;font-size:.75rem;color:var(--muted);border-top:1px solid var(--border)}
-    .theme-toggle{background:transparent;border:1px solid var(--border);color:var(--muted);width:34px;height:34px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
-    .theme-toggle:hover{border-color:var(--accent);color:var(--text)}
-    .spinner{display:inline-block;width:24px;height:24px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
-    @keyframes spin{to{transform:rotate(360deg)}}
-  </style>
-</head>
-<body>
-  <div class="topbar">
-    <div style="display:flex;align-items:center;gap:1rem">
-      <a href="../" class="brand">ts<span>.</span> <small style="font-weight:400;color:var(--muted)">/ sql</small></a>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SQL Playground — testscript.info</title>
+    <meta
+      name="description"
+      content="Playground SQL interattivo nel browser con SQLite via WebAssembly. Crea tabelle, inserisci dati ed esegui query."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="SQL Playground — testscript.info" />
+    <meta
+      property="og:description"
+      content="Playground SQL interattivo nel browser con SQLite via WebAssembly."
+    />
+    <meta property="og:url" content="https://testscript.info/demo/sql/" />
+    <meta
+      property="og:image"
+      content="https://testscript.info/img/cover-image_1080.jpg"
+    />
+    <link rel="canonical" href="https://testscript.info/demo/sql/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SQL Playground — testscript.info" />
+    <meta
+      name="twitter:description"
+      content="Playground SQL interattivo nel browser con SQLite via WebAssembly."
+    />
+    <meta
+      name="twitter:image"
+      content="https://testscript.info/img/cover-image_1080.jpg"
+    />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "SQL Playground",
+        "description": "Playground SQL interattivo nel browser via sql.js (SQLite WASM).",
+        "url": "https://testscript.info/demo/sql/",
+        "programmingLanguage": "SQL",
+        "author": { "@type": "Person", "name": "Antonio Trapasso" }
+      }
+    </script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../shared/social.css" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --border: rgba(255, 255, 255, 0.08);
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --accent: #4479a1;
+        --accent2: #06b6d4;
+      }
+      [data-theme="light"] {
+        --bg: #f8fafc;
+        --surface: #fff;
+        --border: #e2e8f0;
+        --text: #1e293b;
+        --muted: #64748b;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      .topbar {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 0.75rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      .topbar a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        transition: color 0.2s;
+      }
+      .topbar a:hover {
+        color: var(--accent);
+      }
+      .brand {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: var(--text);
+      }
+      .brand span {
+        color: var(--accent);
+      }
+      .controls {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .btn {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        cursor: pointer;
+        font-size: 0.85rem;
+        font-weight: 600;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+      .btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .btn-run {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+      .btn-run:hover {
+        opacity: 0.9;
+        color: #fff;
+      }
+      .main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      .editor-area {
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        min-height: 200px;
+      }
+      .editor-area textarea {
+        flex: 1;
+        background: var(--bg);
+        color: var(--accent2);
+        border: none;
+        padding: 1rem;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.9rem;
+        resize: none;
+        outline: none;
+        min-height: 180px;
+      }
+      .panel-header {
+        padding: 0.6rem 1rem;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .panel-header .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+      .result-area {
+        flex: 1;
+        overflow: auto;
+        padding: 1rem;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+      }
+      thead {
+        background: var(--surface);
+      }
+      th {
+        padding: 0.6rem 0.8rem;
+        text-align: left;
+        font-weight: 600;
+        color: var(--accent);
+        border-bottom: 2px solid var(--border);
+        white-space: nowrap;
+      }
+      td {
+        padding: 0.5rem 0.8rem;
+        border-bottom: 1px solid var(--border);
+        color: var(--text);
+      }
+      tr:hover td {
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .msg {
+        padding: 1rem;
+        color: var(--muted);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.85rem;
+        white-space: pre-wrap;
+      }
+      .msg.error {
+        color: #ef4444;
+      }
+      .msg.success {
+        color: #22c55e;
+      }
+      .examples {
+        padding: 0.5rem 1rem;
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        border-bottom: 1px solid var(--border);
+      }
+      .example-btn {
+        padding: 0.3rem 0.6rem;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        font-size: 0.75rem;
+        transition: all 0.2s;
+      }
+      .example-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .stats {
+        padding: 0.4rem 1rem;
+        font-size: 0.75rem;
+        color: var(--muted);
+        border-top: 1px solid var(--border);
+      }
+      .theme-toggle {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+      }
+      .theme-toggle:hover {
+        border-color: var(--accent);
+        color: var(--text);
+      }
+      .spinner {
+        display: inline-block;
+        width: 24px;
+        height: 24px;
+        border: 3px solid var(--border);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <div style="display: flex; align-items: center; gap: 1rem">
+        <a href="../" class="brand"
+          >ts<span>.</span>
+          <small style="font-weight: 400; color: var(--muted)">/ sql</small></a
+        >
+      </div>
+      <div class="controls">
+        <button class="btn btn-run" id="runBtn" onclick="runQuery()">
+          <i class="bi bi-play-fill"></i> Esegui
+        </button>
+        <button class="btn" onclick="resetDb()">
+          <i class="bi bi-arrow-counterclockwise"></i> Reset DB
+        </button>
+        <button class="theme-toggle" onclick="toggleTheme()">
+          <i class="bi bi-sun-fill" id="themeIcon"></i>
+        </button>
+        <a
+          href="https://github.com/jappalla/demo-sql-playground"
+          target="_blank"
+          rel="noopener"
+          ><i class="bi bi-github"></i> GitHub</a
+        >
+        <a href="../"><i class="bi bi-arrow-left"></i> Demo Hub</a>
+      </div>
     </div>
-    <div class="controls">
-      <button class="btn btn-run" id="runBtn" onclick="runQuery()"><i class="bi bi-play-fill"></i> Esegui</button>
-      <button class="btn" onclick="resetDb()"><i class="bi bi-arrow-counterclockwise"></i> Reset DB</button>
-      <button class="theme-toggle" onclick="toggleTheme()"><i class="bi bi-sun-fill" id="themeIcon"></i></button>
-      <a href="../"><i class="bi bi-arrow-left"></i> Demo Hub</a>
+
+    <div class="examples">
+      <span
+        style="font-size: 0.75rem; color: var(--muted); margin-right: 0.3rem"
+        >Query:</span
+      >
+      <button class="example-btn" onclick="loadQ('select')">SELECT</button>
+      <button class="example-btn" onclick="loadQ('join')">JOIN</button>
+      <button class="example-btn" onclick="loadQ('agg')">Aggregate</button>
+      <button class="example-btn" onclick="loadQ('sub')">Subquery</button>
+      <button class="example-btn" onclick="loadQ('schema')">Schema</button>
     </div>
-  </div>
 
-  <div class="examples">
-    <span style="font-size:.75rem;color:var(--muted);margin-right:.3rem">Query:</span>
-    <button class="example-btn" onclick="loadQ('select')">SELECT</button>
-    <button class="example-btn" onclick="loadQ('join')">JOIN</button>
-    <button class="example-btn" onclick="loadQ('agg')">Aggregate</button>
-    <button class="example-btn" onclick="loadQ('sub')">Subquery</button>
-    <button class="example-btn" onclick="loadQ('schema')">Schema</button>
-  </div>
-
-  <div class="main">
-    <div class="editor-area">
-      <div class="panel-header"><div class="dot" style="background:#4479A1"></div> query.sql</div>
-      <textarea id="sql" spellcheck="false">-- 🗄️ SQL Playground — SQLite nel browser (WASM)
+    <div class="main">
+      <div class="editor-area">
+        <div class="panel-header">
+          <div class="dot" style="background: #4479a1"></div>
+          query.sql
+        </div>
+        <textarea id="sql" spellcheck="false">
+-- 🗄️ SQL Playground — SQLite nel browser (WASM)
 -- Premi Ctrl+Enter per eseguire
 
 SELECT
@@ -97,32 +343,65 @@ SELECT
 FROM products p
 JOIN categories c ON p.category_id = c.id
 ORDER BY p.price DESC
-LIMIT 10;</textarea>
+LIMIT 10;</textarea
+        >
+      </div>
+      <div class="panel-header">
+        <div class="dot" style="background: #22c55e"></div>
+        risultati
+      </div>
+      <div class="result-area" id="results">
+        <div class="msg">
+          Caricamento sql.js…<br />
+          <div class="spinner" style="margin-top: 0.5rem"></div>
+        </div>
+      </div>
     </div>
-    <div class="panel-header"><div class="dot" style="background:#22c55e"></div> risultati</div>
-    <div class="result-area" id="results">
-      <div class="msg">Caricamento sql.js…<br><div class="spinner" style="margin-top:.5rem"></div></div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="social-share" id="socialShare">
+      <a
+        href="#"
+        class="share-fb"
+        title="Facebook"
+        onclick="shareOn('facebook')"
+        ><i class="bi bi-facebook"></i
+      ></a>
+      <a href="#" class="share-x" title="X" onclick="shareOn('x')"
+        ><i class="bi bi-twitter-x"></i
+      ></a>
+      <a
+        href="#"
+        class="share-li"
+        title="LinkedIn"
+        onclick="shareOn('linkedin')"
+        ><i class="bi bi-linkedin"></i
+      ></a>
+      <a
+        href="#"
+        class="share-wa"
+        title="WhatsApp"
+        onclick="shareOn('whatsapp')"
+        ><i class="bi bi-whatsapp"></i
+      ></a>
+      <a
+        href="#"
+        class="share-tg"
+        title="Telegram"
+        onclick="shareOn('telegram')"
+        ><i class="bi bi-telegram"></i
+      ></a>
     </div>
-  </div>
 
-  <div class="stats" id="stats"></div>
+    <script src="../shared/social.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.11.0/sql-wasm.js"></script>
+    <script>
+      let db = null;
 
-  <div class="social-share" id="socialShare">
-    <a href="#" class="share-fb" title="Facebook" onclick="shareOn('facebook')"><i class="bi bi-facebook"></i></a>
-    <a href="#" class="share-x" title="X" onclick="shareOn('x')"><i class="bi bi-twitter-x"></i></a>
-    <a href="#" class="share-li" title="LinkedIn" onclick="shareOn('linkedin')"><i class="bi bi-linkedin"></i></a>
-    <a href="#" class="share-wa" title="WhatsApp" onclick="shareOn('whatsapp')"><i class="bi bi-whatsapp"></i></a>
-    <a href="#" class="share-tg" title="Telegram" onclick="shareOn('telegram')"><i class="bi bi-telegram"></i></a>
-  </div>
-
-  <script src="../shared/social.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.11.0/sql-wasm.js"></script>
-  <script>
-    let db = null;
-
-    const queries = {
-      select: `SELECT * FROM products WHERE price > 30 ORDER BY price DESC;`,
-      join: `SELECT
+      const queries = {
+        select: `SELECT * FROM products WHERE price > 30 ORDER BY price DESC;`,
+        join: `SELECT
   p.name AS prodotto,
   c.name AS categoria,
   p.price AS prezzo,
@@ -131,7 +410,7 @@ FROM products p
 JOIN categories c ON p.category_id = c.id
 WHERE p.stock > 0
 ORDER BY c.name, p.name;`,
-      agg: `SELECT
+        agg: `SELECT
   c.name AS categoria,
   COUNT(p.id) AS num_prodotti,
   ROUND(AVG(p.price), 2) AS prezzo_medio,
@@ -141,19 +420,19 @@ FROM categories c
 LEFT JOIN products p ON c.id = p.category_id
 GROUP BY c.id
 ORDER BY num_prodotti DESC;`,
-      sub: `SELECT name, price, stock
+        sub: `SELECT name, price, stock
 FROM products
 WHERE price > (SELECT AVG(price) FROM products)
 ORDER BY price DESC;`,
-      schema: `SELECT
+        schema: `SELECT
   name AS tabella,
   sql AS definizione
 FROM sqlite_master
 WHERE type = 'table'
-ORDER BY name;`
-    };
+ORDER BY name;`,
+      };
 
-    const seedSQL = `
+      const seedSQL = `
 CREATE TABLE IF NOT EXISTS categories (id INTEGER PRIMARY KEY, name TEXT NOT NULL, description TEXT);
 CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category_id INTEGER, price REAL, stock INTEGER, created_at TEXT DEFAULT (datetime('now')), FOREIGN KEY (category_id) REFERENCES categories(id));
 
@@ -180,63 +459,106 @@ INSERT INTO products VALUES (14,'Clean Code',5,38.50,35,'2025-01-22');
 INSERT INTO products VALUES (15,'Design Patterns',5,42.00,28,'2025-02-03');
 `;
 
-    async function initDb() {
-      try {
-        const SQL = await initSqlJs({ locateFile: f => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.11.0/${f}` });
-        db = new SQL.Database();
-        db.run(seedSQL);
-        document.getElementById('results').innerHTML = '<div class="msg success">✓ Database pronto! 5 categorie, 15 prodotti caricati.<br>Premi "Esegui" o Ctrl+Enter per la query.</div>';
-        document.getElementById('stats').textContent = 'SQLite in-memory • 2 tabelle • 20 record';
-      } catch(e) {
-        document.getElementById('results').innerHTML = '<div class="msg error">Errore: ' + e.message + '</div>';
-      }
-    }
-
-    function runQuery() {
-      if (!db) return;
-      const sql = document.getElementById('sql').value.trim();
-      if (!sql) return;
-      const start = performance.now();
-      try {
-        const res = db.exec(sql);
-        const elapsed = (performance.now() - start).toFixed(2);
-        if (res.length === 0) {
-          document.getElementById('results').innerHTML = '<div class="msg success">✓ Query eseguita con successo (nessun risultato da mostrare)</div>';
-          document.getElementById('stats').textContent = `Esecuzione: ${elapsed}ms • 0 righe`;
-          return;
+      async function initDb() {
+        try {
+          const SQL = await initSqlJs({
+            locateFile: (f) =>
+              `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.11.0/${f}`,
+          });
+          db = new SQL.Database();
+          db.run(seedSQL);
+          document.getElementById("results").innerHTML =
+            '<div class="msg success">✓ Database pronto! 5 categorie, 15 prodotti caricati.<br>Premi "Esegui" o Ctrl+Enter per la query.</div>';
+          document.getElementById("stats").textContent =
+            "SQLite in-memory • 2 tabelle • 20 record";
+        } catch (e) {
+          document.getElementById("results").innerHTML =
+            '<div class="msg error">Errore: ' + e.message + "</div>";
         }
-        let html = '';
-        res.forEach(r => {
-          html += '<table><thead><tr>' + r.columns.map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>';
-          r.values.forEach(row => { html += '<tr>' + row.map(v => `<td>${v ?? 'NULL'}</td>`).join('') + '</tr>'; });
-          html += '</tbody></table>';
-        });
-        document.getElementById('results').innerHTML = html;
-        const rows = res.reduce((s,r) => s + r.values.length, 0);
-        document.getElementById('stats').textContent = `Esecuzione: ${elapsed}ms • ${rows} riga/e • ${res[0].columns.length} colonne`;
-      } catch(e) {
-        document.getElementById('results').innerHTML = '<div class="msg error">❌ ' + e.message + '</div>';
       }
-    }
 
-    function resetDb() { if(db) db.close(); db=null; initDb(); }
-    function loadQ(name) { document.getElementById('sql').value = queries[name] || ''; }
+      function runQuery() {
+        if (!db) return;
+        const sql = document.getElementById("sql").value.trim();
+        if (!sql) return;
+        const start = performance.now();
+        try {
+          const res = db.exec(sql);
+          const elapsed = (performance.now() - start).toFixed(2);
+          if (res.length === 0) {
+            document.getElementById("results").innerHTML =
+              '<div class="msg success">✓ Query eseguita con successo (nessun risultato da mostrare)</div>';
+            document.getElementById("stats").textContent =
+              `Esecuzione: ${elapsed}ms • 0 righe`;
+            return;
+          }
+          let html = "";
+          res.forEach((r) => {
+            html +=
+              "<table><thead><tr>" +
+              r.columns.map((c) => `<th>${c}</th>`).join("") +
+              "</tr></thead><tbody>";
+            r.values.forEach((row) => {
+              html +=
+                "<tr>" +
+                row.map((v) => `<td>${v ?? "NULL"}</td>`).join("") +
+                "</tr>";
+            });
+            html += "</tbody></table>";
+          });
+          document.getElementById("results").innerHTML = html;
+          const rows = res.reduce((s, r) => s + r.values.length, 0);
+          document.getElementById("stats").textContent =
+            `Esecuzione: ${elapsed}ms • ${rows} riga/e • ${res[0].columns.length} colonne`;
+        } catch (e) {
+          document.getElementById("results").innerHTML =
+            '<div class="msg error">❌ ' + e.message + "</div>";
+        }
+      }
 
-    document.getElementById('sql').addEventListener('keydown', e => {
-      if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); runQuery(); }
-      if (e.key === 'Tab') { e.preventDefault(); const t=e.target,s=t.selectionStart; t.value=t.value.substring(0,s)+'  '+t.value.substring(t.selectionEnd); t.selectionStart=t.selectionEnd=s+2; }
-    });
+      function resetDb() {
+        if (db) db.close();
+        db = null;
+        initDb();
+      }
+      function loadQ(name) {
+        document.getElementById("sql").value = queries[name] || "";
+      }
 
-    function toggleTheme() {
-      const html = document.documentElement;
-      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      html.setAttribute('data-theme', next);
-      document.getElementById('themeIcon').className = next === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
-      localStorage.setItem('demo_theme', next);
-    }
-    (() => { const s = localStorage.getItem('demo_theme'); if (s) { document.documentElement.setAttribute('data-theme', s); document.getElementById('themeIcon').className = s === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill'; }})();
+      document.getElementById("sql").addEventListener("keydown", (e) => {
+        if (e.ctrlKey && e.key === "Enter") {
+          e.preventDefault();
+          runQuery();
+        }
+        if (e.key === "Tab") {
+          e.preventDefault();
+          const t = e.target,
+            s = t.selectionStart;
+          t.value =
+            t.value.substring(0, s) + "  " + t.value.substring(t.selectionEnd);
+          t.selectionStart = t.selectionEnd = s + 2;
+        }
+      });
 
-    initDb();
-  </script>
-</body>
+      function toggleTheme() {
+        const html = document.documentElement;
+        const next =
+          html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        html.setAttribute("data-theme", next);
+        document.getElementById("themeIcon").className =
+          next === "dark" ? "bi bi-sun-fill" : "bi bi-moon-stars-fill";
+        localStorage.setItem("demo_theme", next);
+      }
+      (() => {
+        const s = localStorage.getItem("demo_theme");
+        if (s) {
+          document.documentElement.setAttribute("data-theme", s);
+          document.getElementById("themeIcon").className =
+            s === "dark" ? "bi bi-sun-fill" : "bi bi-moon-stars-fill";
+        }
+      })();
+
+      initDb();
+    </script>
+  </body>
 </html>
